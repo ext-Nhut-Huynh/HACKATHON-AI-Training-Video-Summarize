@@ -1,64 +1,68 @@
 import { useState } from 'react'
 
-// ── BACKEND CONFIG ─────────────────────────────────────────────────────────────
-// Change this to the actual backend host/port when deploying.
-const BACKEND_URL = 'http://localhost:8000'
+async function consumeSSE(response, { onText, onSession } = {}) {
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+
+    buffer += decoder.decode(value, { stream: true })
+    const lines = buffer.split('\n')
+    buffer = lines.pop() ?? ''
+
+    for (const line of lines) {
+      if (!line.startsWith('data: ')) continue
+      const raw = line.slice(6).trim()
+      if (!raw) continue
+
+      let event
+      try { event = JSON.parse(raw) } catch { continue }
+
+      if (event.type === 'session') onSession?.(event.session_id)
+      else if (event.type === 'text') onText?.(event.text)
+      else if (event.type === 'error') throw new Error(event.message)
+    }
+  }
+}
 
 export default function App() {
   const [url, setUrl] = useState('')
-  const [result, setResult] = useState('')
+  const [summary, setSummary] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [sessionId, setSessionId] = useState(null)
+
+  const [question, setQuestion] = useState('')
+  const [asking, setAsking] = useState(false)
+  const [conversation, setConversation] = useState([])
 
   async function handleSummarize() {
     if (!url.trim()) return
     setLoading(true)
     setError('')
-    setResult('')
+    setSummary('')
+    setSessionId(null)
+    setConversation([])
+
     try {
-      // ── [BACKEND INTEGRATION POINT] ────────────────────────────────────────
-      //
-      // 📌 FOR BACKEND DEVELOPER — use the block below as a Claude prompt:
-      // ┌─────────────────────────────────────────────────────────────────────
-      // │ Set up a Python FastAPI backend for a YouTube Video Summarizer app.
-      // │
-      // │ Requirements:
-      // │  - Framework : FastAPI
-      // │  - Port      : 8000
-      // │  - CORS      : allow origin http://localhost:5175 (React dev server)
-      // │
-      // │ Endpoint: POST /summarize
-      // │   Request body  (JSON): { "url": "<youtube_url>" }
-      // │   Response body (JSON): { "summary": "<summarized_text>" }
-      // │   Error response      : { "detail": "<error_message>" }  + 4xx/5xx
-      // │
-      // │ Implementation steps inside the endpoint:
-      // │  1. Validate that `url` is a valid YouTube URL.
-      // │  2. Use the `youtube-transcript-api` Python library to fetch the
-      // │     transcript for the given video.
-      // │  3. Summarize the transcript text (use an LLM, e.g. Claude API via
-      // │     the `anthropic` SDK, or any NLP approach you prefer).
-      // │  4. Return { "summary": "<result>" } with HTTP 200.
-      // │  5. Catch errors (invalid URL, transcript unavailable, API failure)
-      // │     and return { "detail": "<message>" } with an appropriate status.
-      // │
-      // │ Dependencies (requirements.txt):
-      // │   fastapi, uvicorn, youtube-transcript-api, anthropic (or openai)
-      // └─────────────────────────────────────────────────────────────────────
-      const response = await fetch(`${BACKEND_URL}/summarize`, {
+      const response = await fetch('/summarize', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url }),
       })
+
       if (!response.ok) {
         const data = await response.json().catch(() => ({}))
         throw new Error(data.detail || `Server error ${response.status}`)
       }
-      const data = await response.json()
-      // ── BACKEND RESPONSE ───────────────────────────────────────────────────
-      // Expects `data.summary` (string) — the summarized transcript text.
-      // ──────────────────────────────────────────────────────────────────────
-      setResult(data.summary)
+
+      await consumeSSE(response, {
+        onText: (text) => setSummary((prev) => prev + text),
+        onSession: (sid) => setSessionId(sid),
+      })
     } catch (err) {
       setError(err.message)
     } finally {
@@ -66,12 +70,48 @@ export default function App() {
     }
   }
 
+  async function handleAsk() {
+    if (!question.trim() || !sessionId) return
+    const q = question.trim()
+    setQuestion('')
+    setAsking(true)
+
+    const newIdx = conversation.length
+    setConversation((prev) => [...prev, { q, a: '' }])
+
+    try {
+      const response = await fetch('/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: sessionId, question: q }),
+      })
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
+        throw new Error(data.error || `Server error ${response.status}`)
+      }
+
+      await consumeSSE(response, {
+        onText: (text) =>
+          setConversation((prev) =>
+            prev.map((item, i) =>
+              i === newIdx ? { ...item, a: item.a + text } : item,
+            ),
+          ),
+      })
+    } catch (err) {
+      setError(err.message)
+      setConversation((prev) => prev.filter((_, i) => i !== newIdx))
+    } finally {
+      setAsking(false)
+    }
+  }
+
   return (
     <div className="summarizer-card card shadow-sm">
-      <div className="card-header">
-        YouTube Video Summarizer
-      </div>
+      <div className="card-header">YouTube Video Summarizer</div>
       <div className="card-body d-flex flex-column gap-3">
+
         <div className="input-group">
           <input
             type="text"
@@ -87,9 +127,14 @@ export default function App() {
             onClick={handleSummarize}
             disabled={loading || !url.trim()}
           >
-            {loading
-              ? <><span className="spinner-border spinner-border-sm me-2" role="status" />Summarizing…</>
-              : 'Summarize'}
+            {loading ? (
+              <>
+                <span className="spinner-border spinner-border-sm me-2" role="status" />
+                Summarizing…
+              </>
+            ) : (
+              'Summarize'
+            )}
           </button>
         </div>
 
@@ -99,13 +144,57 @@ export default function App() {
           </div>
         )}
 
-        {/* Result area — populated with data.summary from the backend response */}
         <textarea
           className="form-control result-area"
           placeholder="Summary will appear here…"
-          value={result}
+          value={summary}
           readOnly
         />
+
+        {sessionId && (
+          <>
+            <hr className="my-1" />
+
+            {conversation.length > 0 && (
+              <div className="d-flex flex-column gap-3">
+                {conversation.map((item, i) => (
+                  <div key={i}>
+                    <div className="fw-semibold text-primary mb-1">Q: {item.q}</div>
+                    <div className="text-body">
+                      {item.a || (
+                        <span className="spinner-border spinner-border-sm" role="status" />
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="input-group">
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Ask a follow-up question…"
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleAsk()}
+                disabled={asking}
+              />
+              <button
+                className="btn btn-outline-primary"
+                onClick={handleAsk}
+                disabled={asking || !question.trim()}
+              >
+                {asking ? (
+                  <span className="spinner-border spinner-border-sm" role="status" />
+                ) : (
+                  'Ask'
+                )}
+              </button>
+            </div>
+          </>
+        )}
+
       </div>
     </div>
   )

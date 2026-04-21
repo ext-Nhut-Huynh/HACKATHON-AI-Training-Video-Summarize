@@ -1,0 +1,5 @@
+anthropic
+youtube-transcript-api
+flask
+flask-cors
+python-dotenv
