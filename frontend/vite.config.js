@@ -9,4 +9,10 @@ export default defineConfig({
     setupFiles: './src/test/setup.js',
     css: false,
   },
+  server: {
+    proxy: {
+      '/summarize': 'http://localhost:5001',
+      '/ask': 'http://localhost:5001',
+    }
+  },
 })
