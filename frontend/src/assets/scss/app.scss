@@ -1,0 +1,80 @@
+// ── Google Font ──────────────────────────────────────────────────────────────
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+// ── Bootstrap variable overrides (must come before @use "bootstrap") ─────────
+$font-family-sans-serif: 'Poppins', system-ui, -apple-system, sans-serif;
+$font-size-base:         .825rem;
+$font-size-lg:           .95rem;
+$font-size-sm:           .75rem;
+
+$primary:   #3F80EA;
+$secondary: #495057;
+$success:   #4BBF73;
+$danger:    #d9534f;
+$warning:   #E5A54B;
+$info:      #1F9BCF;
+$light:     #eff2f7;
+$dark:      #293042;
+
+$gray-100: #f4f7f9;
+$gray-200: #e2e8ee;
+$gray-300: #dee6ed;
+$gray-400: #ced4da;
+$gray-500: #adb5bd;
+$gray-600: #6c757d;
+$gray-700: #495057;
+$gray-800: #020202;
+$gray-900: #212529;
+
+$body-bg:    $gray-100;
+$body-color: $gray-700;
+
+$border-radius:    .2rem;
+$border-radius-lg: .3rem;
+$border-radius-sm: .1rem;
+
+$box-shadow:    0 0.1rem 0.2rem rgba(0,0,0,.05);
+$box-shadow-lg: 0 0.2rem 0.8rem rgba(0,0,0,.08);
+
+$card-border-width:   0;
+$card-box-shadow:     $box-shadow-lg;
+$input-border-color:  $gray-300;
+$input-focus-border-color: $primary;
+
+// ── Bootstrap ────────────────────────────────────────────────────────────────
+@import "bootstrap/scss/bootstrap";
+
+// ── Page layout ──────────────────────────────────────────────────────────────
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#root {
+  width: 100%;
+}
+
+// ── App card ─────────────────────────────────────────────────────────────────
+.summarizer-card {
+  width: 100%;
+  max-width: 660px;
+  margin: 2rem auto;
+}
+
+.summarizer-card .card-header {
+  background: $primary;
+  color: #fff;
+  font-weight: 600;
+  font-size: $font-size-lg;
+  border-radius: $border-radius-lg $border-radius-lg 0 0 !important;
+}
+
+.result-area {
+  min-height: 200px;
+  resize: vertical;
+  background: $gray-100;
+  font-size: $font-size-base;
+  line-height: 1.7;
+}
