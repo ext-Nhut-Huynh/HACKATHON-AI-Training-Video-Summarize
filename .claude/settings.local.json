@@ -13,7 +13,10 @@
       "Bash(brew install *)",
       "Bash(mkdir -p /tmp/arrive_mag)",
       "Bash(/opt/homebrew/bin/pdftoppm -r 120 -l 6 /Users/admin/.claude/projects/-Users-admin-Documents-AI-Trainnig-HACKATHON-AI-Training-Video-Summarize/10728aeb-72d5-4bc4-b17b-094333c8dc3b/tool-results/webfetch-1776751258118-jplnrr.pdf /tmp/arrive_mag/page)",
-      "Read(//tmp/**)"
+      "Read(//tmp/**)",
+      "Bash(jobs *)",
+      "Bash(kill 67464 67469)",
+      "Bash(npx vite *)"
     ]
   }
 }

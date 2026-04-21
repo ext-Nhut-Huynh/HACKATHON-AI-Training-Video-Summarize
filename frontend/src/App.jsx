@@ -60,10 +60,14 @@ function SkeletonLoader() {
 }
 
 export default function App() {
-  const [url, setUrl]       = useState('')
-  const [result, setResult] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError]   = useState('')
+  const [url, setUrl]               = useState('')
+  const [summary, setSummary]       = useState('')
+  const [loading, setLoading]       = useState(false)
+  const [error, setError]           = useState('')
+  const [sessionId, setSessionId]   = useState(null)
+  const [conversation, setConversation] = useState([])
+  const [question, setQuestion]     = useState('')
+  const [asking, setAsking]         = useState(false)
 
   async function handleSummarize() {
     if (!url.trim()) return
@@ -74,41 +78,11 @@ export default function App() {
     setConversation([])
 
     try {
-      // ── [BACKEND INTEGRATION POINT] ────────────────────────────────────────
-      //
-      // 📌 FOR BACKEND DEVELOPER — use the block below as a Claude prompt:
-      // ┌─────────────────────────────────────────────────────────────────────
-      // │ Set up a Python FastAPI backend for a YouTube Video Summarizer app.
-      // │
-      // │ Requirements:
-      // │  - Framework : FastAPI
-      // │  - Port      : 8000
-      // │  - CORS      : allow origin http://localhost:5175 (React dev server)
-      // │
-      // │ Endpoint: POST /summarize
-      // │   Request body  (JSON): { "url": "<youtube_url>" }
-      // │   Response body (JSON): { "summary": "<summarized_text>" }
-      // │   Error response      : { "detail": "<error_message>" }  + 4xx/5xx
-      // │
-      // │ Implementation steps inside the endpoint:
-      // │  1. Validate that `url` is a valid YouTube URL.
-      // │  2. Use the `youtube-transcript-api` Python library to fetch the
-      // │     transcript for the given video.
-      // │  3. Summarize the transcript text (use an LLM, e.g. Claude API via
-      // │     the `anthropic` SDK, or any NLP approach you prefer).
-      // │  4. Return { "summary": "<result>" } with HTTP 200.
-      // │  5. Catch errors (invalid URL, transcript unavailable, API failure)
-      // │     and return { "detail": "<message>" } with an appropriate status.
-      // │
-      // │ Dependencies (requirements.txt):
-      // │   fastapi, uvicorn, youtube-transcript-api, anthropic (or openai)
-      // └─────────────────────────────────────────────────────────────────────
-
-      let data
       if (MOCK_MODE) {
-        data = await mockFetch()
+        const data = await mockFetch()
+        setSummary(data.summary)
       } else {
-        const response = await fetch(`${BACKEND_URL}/summarize`, {
+        const response = await fetch('/summarize', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ url }),
@@ -117,13 +91,11 @@ export default function App() {
           const err = await response.json().catch(() => ({}))
           throw new Error(err.detail || `Server error ${response.status}`)
         }
-        data = await response.json()
+        await consumeSSE(response, {
+          onSession: (id) => setSessionId(id),
+          onText: (text) => setSummary((prev) => prev + text),
+        })
       }
-
-      // ── BACKEND RESPONSE ───────────────────────────────────────────────────
-      // Expects `data.summary` (string) — the summarized transcript text.
-      // ──────────────────────────────────────────────────────────────────────
-      setResult(data.summary)
     } catch (err) {
       setError(err.message)
     } finally {
