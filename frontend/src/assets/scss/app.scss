@@ -7,14 +7,24 @@ $font-size-base:         .825rem;
 $font-size-lg:           .95rem;
 $font-size-sm:           .75rem;
 
-$primary:   #3F80EA;
-$secondary: #495057;
-$success:   #4BBF73;
-$danger:    #d9534f;
-$warning:   #E5A54B;
-$info:      #1F9BCF;
-$light:     #eff2f7;
-$dark:      #293042;
+// ── Flowbird brand palette ────────────────────────────────────────────────────
+// Source: Flowbird Mobility Solutions brand document
+$flowbird-red:    #ED1C24;  // primary brand red
+$flowbird-orange: #F15A24;  // secondary brand orange
+$flowbird-blue:   #0071BC;  // supporting blue
+$flowbird-dark:   #2E3192;  // deep navy
+$flowbird-green:  #39B54A;  // supporting green
+$flowbird-teal:   #00A99D;  // supporting teal
+$flowbird-sky:    #29ABE2;  // light blue
+
+$primary:   $flowbird-red;
+$secondary: $flowbird-dark;
+$success:   $flowbird-green;
+$danger:    $flowbird-red;
+$warning:   $flowbird-orange;
+$info:      $flowbird-sky;
+$light:     #f5f5f5;
+$dark:      #1a1a2e;
 
 $gray-100: #f4f7f9;
 $gray-200: #e2e8ee;
@@ -64,10 +74,11 @@ body {
 }
 
 .summarizer-card .card-header {
-  background: $primary;
+  background: linear-gradient(135deg, $flowbird-red 0%, $flowbird-orange 100%);
   color: #fff;
   font-weight: 600;
   font-size: $font-size-lg;
+  letter-spacing: .01em;
   border-radius: $border-radius-lg $border-radius-lg 0 0 !important;
 }
 
