@@ -4,11 +4,42 @@ import { useState } from 'react'
 // Change this to the actual backend host/port when deploying.
 const BACKEND_URL = 'http://localhost:8000'
 
+// ── MOCK MODE ──────────────────────────────────────────────────────────────────
+// Controlled via VITE_MOCK_MODE env var.
+// Set VITE_MOCK_MODE=true in .env.development to use fake data (2s delay).
+// Automatically false in test and production environments.
+const MOCK_MODE = import.meta.env.VITE_MOCK_MODE === 'true'
+
+const MOCK_SUMMARY =
+  `This video provides a comprehensive overview of modern AI training techniques. ` +
+  `The presenter covers supervised learning fundamentals, then transitions into ` +
+  `transformer architectures and attention mechanisms. Key takeaways include best ` +
+  `practices for dataset preparation, fine-tuning pre-trained models, and evaluating ` +
+  `performance with real-world benchmarks. Suitable for intermediate practitioners ` +
+  `looking to bridge theory and production deployment.`
+
+function mockFetch() {
+  return new Promise((resolve) =>
+    setTimeout(() => resolve({ summary: MOCK_SUMMARY }), 2000)
+  )
+}
+
+// ── Skeleton lines shown while the API is in flight ───────────────────────────
+function SkeletonLoader() {
+  return (
+    <div className="skeleton-box" aria-label="Loading summary…">
+      {Array.from({ length: 7 }).map((_, i) => (
+        <div key={i} className="skeleton-line" />
+      ))}
+    </div>
+  )
+}
+
 export default function App() {
-  const [url, setUrl] = useState('')
+  const [url, setUrl]       = useState('')
   const [result, setResult] = useState('')
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError]   = useState('')
 
   async function handleSummarize() {
     if (!url.trim()) return
@@ -45,16 +76,23 @@ export default function App() {
       // │ Dependencies (requirements.txt):
       // │   fastapi, uvicorn, youtube-transcript-api, anthropic (or openai)
       // └─────────────────────────────────────────────────────────────────────
-      const response = await fetch(`${BACKEND_URL}/summarize`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url }),
-      })
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}))
-        throw new Error(data.detail || `Server error ${response.status}`)
+
+      let data
+      if (MOCK_MODE) {
+        data = await mockFetch()
+      } else {
+        const response = await fetch(`${BACKEND_URL}/summarize`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url }),
+        })
+        if (!response.ok) {
+          const err = await response.json().catch(() => ({}))
+          throw new Error(err.detail || `Server error ${response.status}`)
+        }
+        data = await response.json()
       }
-      const data = await response.json()
+
       // ── BACKEND RESPONSE ───────────────────────────────────────────────────
       // Expects `data.summary` (string) — the summarized transcript text.
       // ──────────────────────────────────────────────────────────────────────
@@ -99,13 +137,16 @@ export default function App() {
           </div>
         )}
 
-        {/* Result area — populated with data.summary from the backend response */}
-        <textarea
-          className="form-control result-area"
-          placeholder="Summary will appear here…"
-          value={result}
-          readOnly
-        />
+        {/* While loading show skeleton; after response show the result textarea */}
+        {loading
+          ? <SkeletonLoader />
+          : <textarea
+              className="form-control result-area"
+              placeholder="Summary will appear here…"
+              value={result}
+              readOnly
+            />
+        }
       </div>
     </div>
   )

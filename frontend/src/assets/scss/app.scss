@@ -1,55 +1,60 @@
-// ── Google Font ──────────────────────────────────────────────────────────────
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+// ── Google Fonts — DM Sans (Arrive brand font) ────────────────────────────────
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap');
 
-// ── Bootstrap variable overrides (must come before @use "bootstrap") ─────────
-$font-family-sans-serif: 'Poppins', system-ui, -apple-system, sans-serif;
-$font-size-base:         .825rem;
-$font-size-lg:           .95rem;
-$font-size-sm:           .75rem;
+// ── Arrive brand palette ──────────────────────────────────────────────────────
+// Source: https://arrive.com/en  (CSS variables extracted from stylesheet)
+$arrive-green-300: #7bf1a8;
+$arrive-green-400: #05df72;
+$arrive-green-500: #00c758;  // primary CTA green
+$arrive-green-600: #00a544;  // hover / darker green
+$arrive-black:     #000000;
+$arrive-gray-50:   #f9fafb;
+$arrive-gray-200:  #e5e7eb;
+$arrive-gray-300:  #d1d5dc;
+$arrive-gray-400:  #99a1af;
+$arrive-gray-500:  #6a7282;
+$arrive-red-500:   #fb2c36;
 
-// ── Flowbird brand palette ────────────────────────────────────────────────────
-// Source: Flowbird Mobility Solutions brand document
-$flowbird-red:    #ED1C24;  // primary brand red
-$flowbird-orange: #F15A24;  // secondary brand orange
-$flowbird-blue:   #0071BC;  // supporting blue
-$flowbird-dark:   #2E3192;  // deep navy
-$flowbird-green:  #39B54A;  // supporting green
-$flowbird-teal:   #00A99D;  // supporting teal
-$flowbird-sky:    #29ABE2;  // light blue
+// ── Bootstrap variable overrides ──────────────────────────────────────────────
+$font-family-sans-serif: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+$font-size-base:         .9rem;
+$font-size-lg:           1rem;
+$font-size-sm:           .8rem;
 
-$primary:   $flowbird-red;
-$secondary: $flowbird-dark;
-$success:   $flowbird-green;
-$danger:    $flowbird-red;
-$warning:   $flowbird-orange;
-$info:      $flowbird-sky;
-$light:     #f5f5f5;
-$dark:      #1a1a2e;
+$primary:   $arrive-green-500;
+$secondary: $arrive-gray-500;
+$success:   $arrive-green-400;
+$danger:    $arrive-red-500;
+$warning:   #ffedd5;
+$info:      $arrive-green-300;
+$light:     $arrive-gray-50;
+$dark:      $arrive-black;
 
-$gray-100: #f4f7f9;
-$gray-200: #e2e8ee;
-$gray-300: #dee6ed;
-$gray-400: #ced4da;
-$gray-500: #adb5bd;
-$gray-600: #6c757d;
-$gray-700: #495057;
-$gray-800: #020202;
-$gray-900: #212529;
+$gray-100: $arrive-gray-50;
+$gray-200: $arrive-gray-200;
+$gray-300: $arrive-gray-300;
+$gray-400: $arrive-gray-400;
+$gray-500: $arrive-gray-500;
+$gray-600: #4b5563;
+$gray-700: #374151;
+$gray-800: #1f2937;
+$gray-900: #111827;
 
-$body-bg:    $gray-100;
+$body-bg:    $arrive-gray-50;
 $body-color: $gray-700;
 
-$border-radius:    .2rem;
-$border-radius-lg: .3rem;
-$border-radius-sm: .1rem;
+$border-radius:    .375rem;   // --radius-md
+$border-radius-lg: .5rem;     // --radius-lg
+$border-radius-sm: .25rem;
 
-$box-shadow:    0 0.1rem 0.2rem rgba(0,0,0,.05);
-$box-shadow-lg: 0 0.2rem 0.8rem rgba(0,0,0,.08);
+$box-shadow:    0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+$box-shadow-lg: 0 4px 24px rgba(0,0,0,.10), 0 2px 8px rgba(0,0,0,.06);
 
-$card-border-width:   0;
-$card-box-shadow:     $box-shadow-lg;
-$input-border-color:  $gray-300;
-$input-focus-border-color: $primary;
+$card-border-width:        0;
+$card-box-shadow:          $box-shadow-lg;
+$input-border-color:       $arrive-gray-300;
+$input-focus-border-color: $arrive-green-500;
+$btn-font-weight:          500;
 
 // ── Bootstrap ────────────────────────────────────────────────────────────────
 @import "bootstrap/scss/bootstrap";
@@ -74,18 +79,66 @@ body {
 }
 
 .summarizer-card .card-header {
-  background: linear-gradient(135deg, $flowbird-red 0%, $flowbird-orange 100%);
-  color: #fff;
+  background: $arrive-black;
+  color: $arrive-green-400;
   font-weight: 600;
   font-size: $font-size-lg;
   letter-spacing: .01em;
   border-radius: $border-radius-lg $border-radius-lg 0 0 !important;
+  padding: .9rem 1.25rem;
 }
 
 .result-area {
   min-height: 200px;
   resize: vertical;
-  background: $gray-100;
+  background: $arrive-gray-50;
   font-size: $font-size-base;
   line-height: 1.7;
 }
+
+// ── Skeleton loader ───────────────────────────────────────────────────────────
+@keyframes skeleton-shimmer {
+  0%   { background-position: -600px 0; }
+  100% { background-position:  600px 0; }
+}
+
+.skeleton-box {
+  min-height: 200px;
+  border-radius: $border-radius;
+  border: 1px solid $arrive-gray-200;
+  padding: 14px;
+  background: $arrive-gray-50;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton-line {
+  height: 13px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    $arrive-gray-200 25%,
+    $arrive-gray-50  50%,
+    $arrive-gray-200 75%
+  );
+  background-size: 600px 100%;
+  animation: skeleton-shimmer 1.4s infinite linear;
+
+  &:nth-child(1) { width: 92%; }
+  &:nth-child(2) { width: 85%; }
+  &:nth-child(3) { width: 88%; }
+  &:nth-child(4) { width: 60%; }
+  &:nth-child(5) { width: 80%; margin-top: 6px; }
+  &:nth-child(6) { width: 74%; }
+  &:nth-child(7) { width: 50%; }
+}
+
+// ── Flowbird brand variables (retained for reference) ─────────────────────────
+$flowbird-red:    #ED1C24;
+$flowbird-orange: #F15A24;
+$flowbird-blue:   #0071BC;
+$flowbird-dark:   #2E3192;
+$flowbird-green:  #39B54A;
+$flowbird-teal:   #00A99D;
+$flowbird-sky:    #29ABE2;

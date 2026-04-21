@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '../App'
@@ -13,11 +13,9 @@ function mockFetch(payload, { ok = true, status = 200 } = {}) {
   })
 }
 
-// ── render helpers ────────────────────────────────────────────────────────────
-
-const getUrlInput  = () => screen.getByPlaceholderText(/paste youtube url/i)
-const getButton    = () => screen.getByRole('button', { name: /summarize/i })
-const getTextarea  = () => screen.getByPlaceholderText(/summary will appear here/i)
+const getUrlInput = () => screen.getByPlaceholderText(/paste youtube url/i)
+const getButton   = () => screen.getByRole('button', { name: /summariz/i })
+const getTextarea = () => screen.getByPlaceholderText(/summary will appear here/i)
 
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -27,7 +25,7 @@ describe('App — initial render', () => {
     expect(screen.getByText(/youtube video summarizer/i)).toBeInTheDocument()
   })
 
-  it('renders a URL input that is empty', () => {
+  it('renders an empty URL input', () => {
     render(<App />)
     expect(getUrlInput()).toHaveValue('')
   })
@@ -63,10 +61,55 @@ describe('App — URL input interaction', () => {
     expect(getButton()).toBeEnabled()
   })
 
-  it('keeps the button disabled when input contains only whitespace', async () => {
+  it('keeps the button disabled for whitespace-only input', async () => {
     render(<App />)
     await userEvent.type(getUrlInput(), '   ')
     expect(getButton()).toBeDisabled()
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe('App — loading state', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('disables the button and input while a request is in flight', async () => {
+    vi.spyOn(globalThis, 'fetch').mockReturnValueOnce(new Promise(() => {}))
+    render(<App />)
+    await userEvent.type(getUrlInput(), 'https://youtu.be/abc')
+    await userEvent.click(getButton())
+
+    expect(getButton()).toBeDisabled()
+    expect(getUrlInput()).toBeDisabled()
+  })
+
+  it('shows "Summarizing…" on the button while loading', async () => {
+    vi.spyOn(globalThis, 'fetch').mockReturnValueOnce(new Promise(() => {}))
+    render(<App />)
+    await userEvent.type(getUrlInput(), 'https://youtu.be/abc')
+    await userEvent.click(getButton())
+
+    expect(screen.getByText(/summarizing/i)).toBeInTheDocument()
+  })
+
+  it('replaces the textarea with the skeleton loader while loading', async () => {
+    vi.spyOn(globalThis, 'fetch').mockReturnValueOnce(new Promise(() => {}))
+    render(<App />)
+    await userEvent.type(getUrlInput(), 'https://youtu.be/abc')
+    await userEvent.click(getButton())
+
+    expect(screen.queryByPlaceholderText(/summary will appear here/i)).not.toBeInTheDocument()
+    expect(screen.getByLabelText(/loading summary/i)).toBeInTheDocument()
+  })
+
+  it('restores the textarea and hides the skeleton after loading completes', async () => {
+    mockFetch({ summary: 'done' })
+    render(<App />)
+    await userEvent.type(getUrlInput(), 'https://youtu.be/abc')
+    await userEvent.click(getButton())
+
+    await waitFor(() => expect(getTextarea()).toBeInTheDocument())
+    expect(screen.queryByLabelText(/loading summary/i)).not.toBeInTheDocument()
   })
 })
 
@@ -97,8 +140,7 @@ describe('App — successful API call', () => {
     )
   })
 
-  it('clears any previous error when a new request succeeds', async () => {
-    // first call fails
+  it('clears a previous error when a new request succeeds', async () => {
     vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({ detail: 'oops' }) })
       .mockResolvedValueOnce({ ok: true,  status: 200, json: async () => ({ summary: 'ok' }) })
@@ -159,33 +201,8 @@ describe('App — API error handling', () => {
     await waitFor(() => expect(getTextarea()).toHaveValue('old summary'))
 
     await userEvent.click(getButton())
+    // loading → skeleton shown; wait for loading to end, then textarea is back with empty value
     await waitFor(() => expect(getTextarea()).toHaveValue(''))
-  })
-})
-
-// ─────────────────────────────────────────────────────────────────────────────
-
-describe('App — loading state', () => {
-  afterEach(() => vi.restoreAllMocks())
-
-  it('disables the button and input while a request is in flight', async () => {
-    // never resolves → stays loading
-    vi.spyOn(globalThis, 'fetch').mockReturnValueOnce(new Promise(() => {}))
-    render(<App />)
-    await userEvent.type(getUrlInput(), 'https://youtu.be/abc')
-    await userEvent.click(getButton())
-
-    expect(getButton()).toBeDisabled()
-    expect(getUrlInput()).toBeDisabled()
-  })
-
-  it('shows "Summarizing…" text on the button while loading', async () => {
-    vi.spyOn(globalThis, 'fetch').mockReturnValueOnce(new Promise(() => {}))
-    render(<App />)
-    await userEvent.type(getUrlInput(), 'https://youtu.be/abc')
-    await userEvent.click(getButton())
-
-    expect(screen.getByText(/summarizing/i)).toBeInTheDocument()
   })
 })
 

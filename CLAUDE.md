@@ -61,33 +61,30 @@ See `frontend/src/App.jsx` for the annotated `[BACKEND INTEGRATION POINT]` comme
 
 ## Styling
 
-Uses **Bootstrap 5.3.3** compiled from SCSS with **Poppins** font (same stack as `ai-training-practical` repo).
+Uses **Bootstrap 5.3.3** compiled from SCSS with **DM Sans** font (Arrive brand font).  
+Page title: `AI Training Video Summarizer | Arrive`. Favicon: `public/arrive-favicon.ico`.
 
-### Active theme — EasyPark-inspired palette
+### Active theme — Arrive brand palette
+
+Source: https://arrive.com/en (CSS variables from Next.js stylesheet)
 
 | Token | Value | Role |
 |---|---|---|
-| `$primary` | `#872879` | Buttons, links, card header |
-| `$primary` hover | `#740668` | |
-| `$dark` accent | `#56004d` | Headings |
-| Highlight | `#ff52a3` | Hot-pink accent |
-| `$secondary` | `#ffb1d5` | Soft pink |
-| `$info` | `#007fc9` | Blue |
-| Navy | `#1c205c` | Deep navy |
-| `$danger` / error | `#ff5247` | |
-| Body bg | `#f5f4f9` | Light lavender |
-| Font | `#242224` | Near-black |
-| Font light | `#686868` | |
-| Border radius | `10px` buttons, `4px` inline | |
-| Heading letter-spacing | `-0.02em` | |
-| Body text | `18px / 34px` | |
+| `$primary` | `#00c758` | Primary green — buttons, focus rings |
+| green-400 | `#05df72` | Bright green — card header text, hover |
+| green-600 | `#00a544` | Darker green |
+| `$dark` | `#000000` | Card header background |
+| Body bg | `#f9fafb` | Near-white |
+| `$danger` | `#fb2c36` | Error red |
+| Body text | `#374151` | Gray-700 |
+| Border radius | `.375rem` / `.5rem` | md / lg |
 
-All overrides live in `frontend/src/assets/scss/app.scss` — edit variables there, not inline styles.
+Card header: black bg + bright green text. All overrides in `frontend/src/assets/scss/app.scss`.
 
-### Reference brand inspected
+### Previous themes (variables retained in app.scss)
 
-- **EasyPark** (`https://www.easypark.com`) — purple `#872879` / hot-pink `#ff52a3` on `#f5f4f9`
-- **Flowbird** (Flowbird Mobility Solutions PDF) — red `#ED1C24` / orange `#F15A24` (available as named SCSS variables if needed)
+- **EasyPark** — purple `#872879`, hot-pink `#ff52a3`, Poppins font
+- **Flowbird** — red `#ED1C24`, orange `#F15A24` (named `$flowbird-*` variables)
 
 ## Backend developer notes
 

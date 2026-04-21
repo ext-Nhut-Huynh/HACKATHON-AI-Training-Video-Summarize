@@ -6,7 +6,14 @@
       "Bash(npm install *)",
       "Bash(curl *)",
       "Bash(grep -E '\\(stylesheet|style|color|font|#[0-9a-fA-F]{3,6}|rgb\\\\\\(|var\\\\\\(--\\)')",
-      "Bash(npm test *)"
+      "Bash(npm test *)",
+      "WebFetch(domain:arrive.com)",
+      "Bash(grep -E '\\(<style|<link rel=\"icon|<link rel=\"apple|<link rel=\"stylesheet|--color|--font|#[0-9a-fA-F]{3,6}|rgb\\\\\\(|background:|color:\\)')",
+      "WebFetch(domain:a.storyblok.com)",
+      "Bash(brew install *)",
+      "Bash(mkdir -p /tmp/arrive_mag)",
+      "Bash(/opt/homebrew/bin/pdftoppm -r 120 -l 6 /Users/admin/.claude/projects/-Users-admin-Documents-AI-Trainnig-HACKATHON-AI-Training-Video-Summarize/10728aeb-72d5-4bc4-b17b-094333c8dc3b/tool-results/webfetch-1776751258118-jplnrr.pdf /tmp/arrive_mag/page)",
+      "Read(//tmp/**)"
     ]
   }
 }
